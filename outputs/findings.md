@@ -20,13 +20,13 @@ Result: `q03_top10_most_expensive.csv` (10 rows).
 
 Top row: {'product_id': 170, 'title': 'Durango SXT RWD', 'category': 'vehicle', 'brand': 'Dodge', 'price_usd': 36999.99, 'discount_pct': 16.44, 'price_after_discount_usd': 30917.19, 'stock': 95}
 
-## Q4. Where are the biggest discounts? Average discount by category, plus the single deepest cut.
+## Q4. Where are the biggest discounts? Average discount by category, plus each category's deepest cut.
 
 Result: `q04_avg_discount_by_category.csv` (24 rows).
 
 Top row: {'category': 'skin-care', 'products': 3, 'avg_discount_pct': 16.09, 'max_discount_pct': 18.49}
 
-## Q5. Which products are running low on stock? Out of stock first, then the 10 lowest positive stock levels.
+## Q5. Which products are running low on stock? Out of stock first, then the lowest positive stock levels (15 rows in total: every out-of-stock product plus the lowest-stocked products that fill the list).
 
 Result: `q05_low_stock_products.csv` (15 rows).
 

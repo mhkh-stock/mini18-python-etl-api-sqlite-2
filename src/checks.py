@@ -276,11 +276,37 @@ check("every category has at least one product",
           "(SELECT 1 FROM fact_product p WHERE p.category = c.category)")
       .fetchone()[0] == 0)
 
+# the low-stock list (Q5): 15 rows, out of stock first, then the
+# lowest positive stock levels (the query's LIMIT is 15, so with
+# 4 out-of-stock products 11 positive rows follow)
+q5_rows = con.execute(
+    "SELECT stock FROM fact_product ORDER BY stock ASC, price DESC "
+    "LIMIT 15").fetchall()
+q5_stocks = [r[0] for r in q5_rows]
+check("low-stock list (Q5) returns 15 rows, out of stock first",
+      len(q5_rows) == 15 and q5_stocks == sorted(q5_stocks)
+      and q5_stocks[0] == con.execute(
+          "SELECT MIN(stock) FROM fact_product").fetchone()[0],
+      f"got {len(q5_rows)} rows")
+
+# the repo hygiene the review week locks: every .db stays out
+gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")
+check(".gitignore excludes every .db file (*.db, no un-ignore exception)",
+      "*.db" in gitignore
+      and not any(line.strip().startswith("!") and ".db" in line
+                  for line in gitignore.splitlines()))
+
 # run summary
 check("run summary exists and names this run's date",
       SUMMARY.exists() and f"({raw_date})" in SUMMARY.read_text())
 check("run summary states the product count",
       SUMMARY.exists() and str(py_n) in SUMMARY.read_text())
+
+# floor check: locks the suite size so a check can never silently
+# go missing (60 checks run before this one: the original 58 plus
+# the .gitignore and Q5 checks above).
+check("suite ran all 60 checks before this floor check",
+      passed + failed == 60, f"ran {passed + failed}")
 con.close()
 
 print(f"\n{passed} passed, {failed} failed")

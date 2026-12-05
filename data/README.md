@@ -24,8 +24,8 @@ customer reviews.
 - Fetched: **2026-11-18**
 - Products: **194** (API `total` = 194)
 - Reviews: **582** (3 per product)
-- Tags: **see `run_meta` in the database**
-- Categories: **24**, brands: **see `dim_brand`**
+- Tags: **364** (see `run_meta` in the database)
+- Categories: **24**, brands: **63** (see `dim_brand`)
 
 ## Schema
 

@@ -35,7 +35,7 @@ ORDER BY price DESC
 LIMIT 10;
 
 -- Q4. Where are the biggest discounts?
---     Average discount by category, plus the single deepest cut.
+--     Average discount by category, plus each category's deepest cut.
 SELECT category,
        COUNT(*) AS products,
        ROUND(AVG(discount_pct), 2) AS avg_discount_pct,
@@ -45,7 +45,9 @@ GROUP BY category
 ORDER BY avg_discount_pct DESC;
 
 -- Q5. Which products are running low on stock?
---     Out of stock first, then the 10 lowest positive stock levels.
+--     Out of stock first, then the lowest positive stock levels
+--     (15 rows in total: every out-of-stock product plus the
+--     lowest-stocked products that fill the list).
 SELECT product_id, title, category, brand, stock, price AS price_usd,
        availability
 FROM fact_product
