@@ -24,7 +24,7 @@ discounts?", "do the reviews agree with the listed rating?").
 |---|---|
 | `src/etl.py` | Extract (DummyJSON API, 3 retries) → Validate → Load (SQLite). `--rebuild` reloads from the saved raw JSON with no API call |
 | `src/run_queries.py` | Rebuilds the DB from saved raw JSON (or `--live` to fetch first), runs all 10 analysis queries, writes one CSV per query + `outputs/findings.md` |
-| `src/checks.py` | Data-quality checks as code — **61 checks, all passing** |
+| `src/checks.py` | Data-quality checks as code — **62 checks, all passing** |
 | `LICENSE` | Proprietary licence — public for viewing only |
 | `sql/schema.sql` | `fact_product` + `dim_category` + `dim_brand` + `fact_review` + `bridge_product_tag` + `run_meta` |
 | `sql/analysis_queries.sql` | 10 numbered questions over the loaded data |
@@ -75,7 +75,7 @@ discounts?", "do the reviews agree with the listed rating?").
 
 1. `pip install -r requirements.txt`
 2. `python3 src/etl.py` — fetches the catalogue live and loads the database.
-3. `python3 src/checks.py` — 61 checks, all passing.
+3. `python3 src/checks.py` — 62 checks, all passing.
 4. `python3 src/run_queries.py` — runs the 10 analysis queries, writes
    `outputs/*.csv` + `outputs/findings.md`.
 5. Offline replay: `python3 src/etl.py --rebuild` — reloads from the

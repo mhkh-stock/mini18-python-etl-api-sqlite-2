@@ -88,7 +88,14 @@ for t in ("dim_category", "dim_brand", "fact_product", "fact_review",
           "bridge_product_tag", "run_meta"):
     check(f"table {t} exists", t in tables)
 
-# run_meta
+# run_meta — fail cleanly (not with a traceback) if the database was
+# never loaded or a load died before writing run_meta.
+if "run_meta" not in tables or con.execute(
+        "SELECT COUNT(*) FROM run_meta").fetchone()[0] == 0:
+    check("run_meta has exactly one row", False,
+          "database missing or empty — run python3 src/etl.py --rebuild")
+    print(f"\n{passed} passed, {failed} failed")
+    sys.exit(1)
 check("run_meta has exactly one row",
       con.execute("SELECT COUNT(*) FROM run_meta").fetchone()[0] == 1)
 meta = con.execute(
@@ -302,11 +309,24 @@ check("run summary exists and names this run's date",
 check("run summary states the product count",
       SUMMARY.exists() and str(py_n) in SUMMARY.read_text())
 
+# regression: a duplicate sku is rejected at validation, before any
+# load touches the database (it used to crash mid-load and leave a
+# broken DB behind).
+import importlib.util as _ilu
+_spec = _ilu.spec_from_file_location("etl", ROOT / "src" / "etl.py")
+_etl = _ilu.module_from_spec(_spec); _spec.loader.exec_module(_etl)
+_dup = [dict(products[0]), dict(products[0], id=999999)]
+try:
+    _etl.validate({"products": _dup, "total": 2}); _dup_rejected = False
+except ValueError:
+    _dup_rejected = True
+check("validate rejects duplicate skus before load", _dup_rejected)
+
 # floor check: locks the suite size so a check can never silently
 # go missing (60 checks run before this one: the original 58 plus
 # the .gitignore and Q5 checks above).
-check("suite ran all 60 checks before this floor check",
-      passed + failed == 60, f"ran {passed + failed}")
+check("suite ran all 61 checks before this floor check",
+      passed + failed == 61, f"ran {passed + failed}")
 con.close()
 
 print(f"\n{passed} passed, {failed} failed")

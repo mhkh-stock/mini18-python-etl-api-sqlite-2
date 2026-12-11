@@ -70,6 +70,9 @@ def validate(payload):
     ids = [p.get("id") for p in products]
     if len(set(ids)) != len(ids):
         raise ValueError("duplicate product ids in payload")
+    skus = [p["sku"] for p in products if p.get("sku")]
+    if len(set(skus)) != len(skus):
+        raise ValueError("duplicate product skus in payload")
     for p in products:
         missing = [f for f in REQUIRED_FIELDS if f not in p or p[f] is None]
         if missing:
@@ -82,10 +85,14 @@ def validate(payload):
 
 
 def load(products, fetched_date, source_url, api_total):
-    """Rebuild the database from a validated product list."""
-    if DB.exists():
-        DB.unlink()
-    con = sqlite3.connect(DB)
+    """Rebuild the database from a validated product list.
+
+    Built in a temp file and swapped in only on success, so a failed
+    load never destroys the previous good database."""
+    tmp_db = DB.with_name(DB.name + ".tmp")
+    if tmp_db.exists():
+        tmp_db.unlink()
+    con = sqlite3.connect(tmp_db)
     con.executescript((ROOT / "sql" / "schema.sql").read_text())
 
     categories = sorted({p["category"] for p in products})
@@ -139,6 +146,9 @@ def load(products, fetched_date, source_url, api_total):
         (fetched_date, source_url, api_total, len(products),
          len(review_rows), len(tag_rows)))
     con.commit()
+    con.close()
+    tmp_db.replace(DB)
+    con = sqlite3.connect(DB)
     return con, len(review_rows), len(tag_rows)
 
 
