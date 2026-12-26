@@ -645,6 +645,7 @@ the category field for reporting.
   watch for catalogue changes, or notify anyone when a check fails. Those would be the next steps if
   this were feeding a real store.
 
+- Fixed 2026-12-26 (testing cycle): query 7 orders buckets under 3.0 / 3.0-3.9 / 4.0-4.4 / 4.5+; summary wording now says rebuilt offline on `--rebuild`; `source_url` is stored identically on both paths. Verified from stored raw JSON only, no live API call. 62 checks pass.
 ## 13. File structure
 
 ```

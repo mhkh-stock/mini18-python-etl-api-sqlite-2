@@ -42,7 +42,7 @@ Top row: {'brand': 'Apple', 'products': 14, 'avg_price_usd': 454.28, 'avg_rating
 
 Result: `q07_rating_distribution.csv` (4 rows).
 
-Top row: {'rating_bucket': '3.0 - 3.9', 'products': 78, 'pct_of_catalogue': 40.2}
+Top row: {'rating_bucket': 'under 3.0', 'products': 34, 'pct_of_catalogue': 17.5}
 
 ## Q8. Do pricier products rate better? Average rating by price band.
 

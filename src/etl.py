@@ -152,7 +152,8 @@ def load(products, fetched_date, source_url, api_total):
     return con, len(review_rows), len(tag_rows)
 
 
-def write_summary(con, fetched_date, n_products, n_reviews, n_tags):
+def write_summary(con, fetched_date, n_products, n_reviews, n_tags,
+                  rebuilt=False):
     """Headline numbers for this run, from the loaded database."""
     top_cat = con.execute(
         "SELECT category, ROUND(SUM(price * stock), 2) FROM fact_product "
@@ -169,9 +170,12 @@ def write_summary(con, fetched_date, n_products, n_reviews, n_tags):
         "SELECT ROUND(AVG(price), 2) FROM fact_product").fetchone()[0]
     out = (
         f"# Mini #18 — Product catalogue ETL run ({fetched_date})\n\n"
-        f"Full DummyJSON product catalogue, fetched live and loaded into "
-        f"`data/products.db`.\n\n"
-        f"- Products loaded: **{n_products}**\n"
+        + (f"Full DummyJSON product catalogue, rebuilt offline from the "
+         f"saved raw JSON (fetched {fetched_date}) and loaded into "
+         f"`data/products.db`.\n\n" if rebuilt else
+         f"Full DummyJSON product catalogue, fetched live and loaded "
+         f"into `data/products.db`.\n\n")
+        + f"- Products loaded: **{n_products}**\n"
         f"- Reviews loaded: **{n_reviews}**\n"
         f"- Tags loaded: **{n_tags}**\n"
         f"- Total stock value (price x stock): **${total_value:,.2f}**\n"
@@ -219,7 +223,7 @@ def main():
         print(f"rebuilding from {raw_file} (no API call)")
         payload = json.loads(raw_file.read_text(encoding="utf-8"))
         fetched_date = raw_file.stem.replace("products_", "")
-        source_url = API
+        source_url = API + "?limit=0"
     else:
         payload = fetch()
         raw_file = RAW / f"products_{fetched_date}.json"
@@ -232,7 +236,8 @@ def main():
     api_total = payload.get("total", len(products))
     con, n_reviews, n_tags = load(products, fetched_date, source_url,
                                   api_total)
-    write_summary(con, fetched_date, len(products), n_reviews, n_tags)
+    write_summary(con, fetched_date, len(products), n_reviews, n_tags,
+                  rebuilt=args.rebuild)
     con.close()
 
 

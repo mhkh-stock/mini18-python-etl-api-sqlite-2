@@ -1,6 +1,6 @@
 # Mini #18 — Product catalogue ETL run (2026-11-18)
 
-Full DummyJSON product catalogue, fetched live and loaded into `data/products.db`.
+Full DummyJSON product catalogue, rebuilt offline from the saved raw JSON (fetched 2026-11-18) and loaded into `data/products.db`.
 
 - Products loaded: **194**
 - Reviews loaded: **582**

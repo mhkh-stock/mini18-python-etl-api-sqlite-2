@@ -79,7 +79,12 @@ SELECT CASE
          AS pct_of_catalogue
 FROM fact_product
 GROUP BY rating_bucket
-ORDER BY rating_bucket;
+ORDER BY CASE rating_bucket
+           WHEN 'under 3.0' THEN 1
+           WHEN '3.0 - 3.9' THEN 2
+           WHEN '4.0 - 4.4' THEN 3
+           ELSE 4
+         END;
 
 -- Q8. Do pricier products rate better?
 --     Average rating by price band.
